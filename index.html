@@ -1073,19 +1073,19 @@
     // =========================================================================
     const coverStoriesData = [
       {
-        title: '清華攜手馬來西亞兩所大學'</br>'推動跨境創新基地與新創人才培育',
+        title: '清華攜手馬來西亞兩所大學<br>推動跨境創新基地與新創人才培育',
         image: 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=1600&q=85',
       },
       {
-        title: '清華打造立體式太陽能產氫平台'</br>'三層產量達單層近5倍',
+        title: '清華打造立體式太陽能產氫平台<br>三層產量達單層近5倍',
         image: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1200&q=80',
       },
       {
-        title: '人體蛋白變身mRNA「送貨車」'</br>'清華開發癌症免疫治療新載體',
+        title: '人體蛋白變身mRNA「送貨車」<br>清華開發癌症免疫治療新載體',
         image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80',
       },
       {
-        title: '清華與美國NuCube Energy簽署合作協議'</br>'研擬MMR取代THOR',
+        title: '清華與美國NuCube Energy簽署合作協議<br>研擬MMR取代THOR',
         image: 'https://images.unsplash.com/photo-1518998053901-5348d3961a04?auto=format&fit=crop&w=1200&q=80',
       },
     ];
@@ -1094,13 +1094,15 @@
       const bentoEl = document.getElementById('coverStoriesBento');
       if (!bentoEl || coverStoriesData.length === 0) return;
 
+      const stripBr = (str) => str.replace(/<br\s*\/?>/gi, ' ');
       const lead = coverStoriesData[0];
+      const leadPlainTitle = stripBr(lead.title);
       const subStories = coverStoriesData.slice(1, 4);
 
       bentoEl.innerHTML = `
         <!-- 上一：最新一則主焦點（左 3:2 錯位飾框大圖 × 右純標題與波浪線條裝飾） -->
         <article
-          onclick="showToast('閱讀報導：${lead.title}')"
+          onclick="showToast('閱讀報導：${leadPlainTitle}')"
           class="group cursor-pointer relative bg-white rounded-3xl border border-purple-200/85 hover:border-nthu/45 p-5 sm:p-7 lg:p-9 shadow-sm hover:shadow-xl transition-all duration-500 overflow-hidden"
         >
           <!-- 卡片右下角波浪裝飾線 -->
@@ -1116,7 +1118,7 @@
               <div class="wf-img-box relative aspect-[3/2] rounded-2xl overflow-hidden bg-slate-100 shadow-sm">
                 <img
                   src="${lead.image}"
-                  alt="${lead.title}"
+                  alt="${leadPlainTitle}"
                   onerror="this.style.display='none'"
                   class="hero-photo w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700"
                 />
@@ -1145,15 +1147,17 @@
 
         <!-- 下三：三欄等寬飾框卡片（一律 3:2 照片 + 純標題） -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-          ${subStories.map((story) => `
+          ${subStories.map((story) => {
+            const plainTitle = stripBr(story.title);
+            return `
             <article
-              onclick="showToast('閱讀報導：${story.title}')"
+              onclick="showToast('閱讀報導：${plainTitle}')"
               class="group cursor-pointer flex flex-col bg-white rounded-2xl border border-purple-100 hover:border-nthu/40 p-3.5 sm:p-4 shadow-sm hover:shadow-lg transition-all duration-500"
             >
               <div class="wf-img-box relative aspect-[3/2] rounded-xl overflow-hidden bg-slate-100">
                 <img
                   src="${story.image}"
-                  alt="${story.title}"
+                  alt="${plainTitle}"
                   onerror="this.style.display='none'"
                   class="hero-photo w-full h-full object-cover group-hover:scale-[1.05] transition-transform duration-700"
                 />
@@ -1163,7 +1167,8 @@
                 ${story.title}
               </h3>
             </article>
-          `).join('')}
+          `;
+          }).join('')}
         </div>
       `;
     }
