@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>國立清華大學官網改版｜現代視覺模擬與 Wireframe 原型</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            nthu: {
+              DEFAULT: '#7F1084',
+              dark: '#5B0B5E',
+              deep: '#2B0830',
+              soft: '#F6EEF8',
+              lavender: '#F9F6FB',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background-color: #FDFCFC;
+      color: #0F172A;
+      overflow-x: hidden;
+    }
+
+    /* 柔和背景層次 */
+    .bg-editorial-paper {
+      background-color: #FDFCFC;
+    }
+
+    .bg-lavender-mist {
+      background-color: #F9F6FB;
+    }
+
+    /* 克制無陰影大圓角轉場（僅用於區塊 6 十大亮點與區塊 10 頁尾） */
+    .section-arc-top {
+      border-top-left-radius: 28px;
+      border-top-right-radius: 28px;
+    }
+    @media (min-width: 1024px) {
+      .section-arc-top {
+        border-top-left-radius: 48px;
+        border-top-right-radius: 48px;
+      }
+    }
+
+    /* 微幅進場動畫 */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 隱藏橫向滑動軌道捲軸（保留觸控滑動與按鈕切換） */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* ===================================================================== */
+    /* Wireframe 線框標註模式樣式 */
+    /* ===================================================================== */
+    body .wf-annotation {
+      display: none;
+    }
+    body.wireframe-mode .wf-annotation {
+      display: inline-flex;
+    }
+    body.wireframe-mode {
+      background-color: #F8FAFC !important;
+      color: #0F172A !important;
+    }
+    body.wireframe-mode .wf-section {
+      background: #FFFFFF !important;
+      border-top: 2px dashed #94A3B8 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+    }
+    body.wireframe-mode .visual-art {
+      display: none !important;
+    }
+    body.wireframe-mode .wf-img-box {
+      background: repeating-linear-gradient(
+        -45deg,
+        #E2E8F0,
+        #E2E8F0 10px,
+        #F1F5F9 10px,
+        #F1F5F9 20px
+      ) !important;
+      border: 1.5px dashed #64748B !important;
+      box-shadow: none !important;
+    }
+    body.wireframe-mode .wf-img-box img.hero-photo {
+      opacity: 0.14 !important;
+      filter: grayscale(100%) !important;
+    }
+    body.wireframe-mode .story-bento-title {
+      color: #0F172A !important;
+      text-shadow: none !important;
+    }
+    body.wireframe-mode #siteHeader {
+      background: #FFFFFF !important;
+      color: #0F172A !important;
+      border-bottom: 2px dashed #64748B !important;
+    }
+    body.wireframe-mode #siteHeader * {
+      color: #0F172A !important;
+    }
+    body.wireframe-mode footer {
+      background: #F1F5F9 !important;
+      color: #0F172A !important;
+      border-top: 2px dashed #64748B !important;
+      border-radius: 0 !important;
+    }
+    body.wireframe-mode footer * {
+      color: #334155 !important;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-nthu selection:text-white">
+
+  <!-- ======================================================================= -->
+  <!-- 左下角模式切換控制台（避開右下角按鈕） -->
+  <!-- ======================================================================= -->
+  <div class="fixed bottom-5 left-5 z-50 flex items-center gap-1 p-1.5 rounded-full bg-slate-900/90 backdrop-blur-md shadow-2xl border border-white/15 text-xs font-bold">
+    <button
+      id="btnVisualMode"
+      onclick="setViewMode('visual')"
+      class="px-3.5 py-2 rounded-full transition-all bg-nthu text-white shadow"
+    >
+      現代視覺模擬
+    </button>
+    <button
+      id="btnWireframeMode"
+      onclick="setViewMode('wireframe')"
+      class="px-3.5 py-2 rounded-full transition-all text-slate-300 hover:text-white"
+    >
+      Wireframe 標註
+    </button>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- 區塊 1：頂部透明疊加雙層導覽列（無水平分隔線、無選項分隔線） -->
+  <!-- ======================================================================= -->
+  <header id="siteHeader" class="fixed top-0 inset-x-0 z-40 transition-all duration-300 text-white bg-gradient-to-b from-slate-950/65 via-slate-950/25 to-transparent">
+    <!-- 第一層：左上分眾導覽 + 右上工具列（已省略「分眾導覽：」前綴、無分隔線、NTHU Today 無紫底） -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2.5 pb-1 flex items-center justify-between text-xs">
+      <!-- 左上分眾導覽 -->
+      <div class="hidden md:flex items-center gap-5 font-medium">
+        <button onclick="toggleAudiencePanel('prospective')" class="audience-trigger hover:opacity-75 transition-opacity">未來學生</button>
+        <button onclick="toggleAudiencePanel('students')" class="audience-trigger hover:opacity-75 transition-opacity">在校生</button>
+        <button onclick="toggleAudiencePanel('faculty')" class="audience-trigger hover:opacity-75 transition-opacity">教職員</button>
+        <button onclick="toggleAudiencePanel('alumni')" class="audience-trigger hover:opacity-75 transition-opacity">校友與訪客</button>
+      </div>
+
+      <!-- 右上工具列 -->
+      <div class="ml-auto flex items-center gap-4 sm:gap-5 font-semibold">
+        <button onclick="showToast('前往：校務資訊公開專區')" class="hover:opacity-75 transition-opacity">校務資訊公開</button>
+        <button onclick="showToast('開啟：校園分機與通訊錄')" class="hidden sm:inline hover:opacity-75 transition-opacity">校園通訊錄</button>
+        <button onclick="showToast('進入：NTHU Today 清華新聞媒體中心')" class="font-extrabold tracking-wide hover:opacity-75 transition-opacity">NTHU Today</button>
+        <button onclick="showToast('Switch to English Version')" class="font-extrabold tracking-wider hover:opacity-75 transition-opacity">EN</button>
+      </div>
+    </div>
+
+    <!-- 第二層：校徽 Logo + 6 大主選單 + 搜尋/漢堡鈕 -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- 校徽識別 -->
+      <a href="#top" class="flex items-center gap-3 shrink-0 group">
+        <div id="logoBadge" class="w-10 h-10 rounded-full bg-white/15 backdrop-blur-sm border border-white/30 flex items-center justify-center transition-colors">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 3v18M3 12h18" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="text-base sm:text-lg font-black tracking-wide">國立清華大學</div>
+          <div class="text-[10px] tracking-[0.18em] uppercase opacity-80">National Tsing Hua University</div>
+        </div>
+      </a>
+
+      <!-- 桌機版 6 大主選單 -->
+      <nav class="hidden lg:flex items-center gap-7 text-sm font-bold" onmouseleave="closeMegaMenu()">
+        <button onmouseenter="openMegaMenu('about')" onclick="openMegaMenu('about')" class="py-2 hover:opacity-75 transition-opacity">關於清華</button>
+        <button onmouseenter="openMegaMenu('academics')" onclick="openMegaMenu('academics')" class="py-2 hover:opacity-75 transition-opacity">學術單位</button>
+        <button onmouseenter="openMegaMenu('admissions')" onclick="openMegaMenu('admissions')" class="py-2 hover:opacity-75 transition-opacity">招生資訊</button>
+        <button onmouseenter="openMegaMenu('research')" onclick="openMegaMenu('research')" class="py-2 hover:opacity-75 transition-opacity">研究發展</button>
+        <button onmouseenter="openMegaMenu('global')" onclick="openMegaMenu('global')" class="py-2 hover:opacity-75 transition-opacity">國際事務</button>
+        <button onmouseenter="openMegaMenu('campus')" onclick="openMegaMenu('campus')" class="py-2 hover:opacity-75 transition-opacity">校園生活</button>
+      </nav>
+
+      <!-- 右側功能按鈕 -->
+      <div class="flex items-center gap-2">
+        <button onclick="showToast('開啟全站關鍵字與單位智慧搜尋')" aria-label="站內搜尋" class="p-2.5 rounded-full hover:bg-white/15 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z" />
+          </svg>
+        </button>
+        <button onclick="toggleMobileMenu()" aria-label="開啟選單" class="lg:hidden p-2.5 rounded-full hover:bg-white/15 transition-colors">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 分眾導覽下拉快捷面板 -->
+    <div id="audiencePanel" class="hidden bg-white text-slate-900 shadow-2xl border-t border-purple-100">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="flex items-center justify-between mb-4">
+          <div id="audiencePanelTitle" class="text-sm font-black text-nthu">分眾快捷入口</div>
+          <button onclick="closeAudiencePanel()" class="text-xs font-bold text-slate-400 hover:text-slate-700 px-2 py-1">關閉 ✕</button>
+        </div>
+        <div id="audiencePanelLinks" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <!-- 動態注入 -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Mega Menu 下拉面板 -->
+    <div id="megaMenu" onmouseleave="closeMegaMenu()" class="hidden bg-white/98 backdrop-blur-xl text-slate-900 shadow-2xl border-t border-purple-100">
+      <div id="megaMenuContent" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-1 md:grid-cols-12 gap-8">
+        <!-- 動態注入 -->
+      </div>
+    </div>
+
+    <!-- 手機版抽屜選單 -->
+    <div id="mobileMenu" class="hidden lg:hidden bg-white text-slate-900 shadow-2xl border-t border-purple-100 max-h-[80vh] overflow-y-auto">
+      <div class="px-5 py-6 space-y-6">
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-3">身份快選</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="showToast('切換身分：未來學生'); toggleMobileMenu();" class="py-2.5 px-3 rounded-xl bg-nthu-soft text-nthu text-xs font-bold text-left">未來學生</button>
+            <button onclick="showToast('切換身分：在校生'); toggleMobileMenu();" class="py-2.5 px-3 rounded-xl bg-nthu-soft text-nthu text-xs font-bold text-left">在校生</button>
+            <button onclick="showToast('切換身分：教職員'); toggleMobileMenu();" class="py-2.5 px-3 rounded-xl bg-nthu-soft text-nthu text-xs font-bold text-left">教職員</button>
+            <button onclick="showToast('切換身分：校友與訪客'); toggleMobileMenu();" class="py-2.5 px-3 rounded-xl bg-nthu-soft text-nthu text-xs font-bold text-left">校友與訪客</button>
+          </div>
+        </div>
+        <div class="space-y-1 border-t border-slate-100 pt-4">
+          <button onclick="showToast('前往：關於清華'); toggleMobileMenu();" class="w-full text-left py-2.5 text-sm font-extrabold text-slate-800">關於清華</button>
+          <button onclick="showToast('前往：學術單位'); toggleMobileMenu();" class="w-full text-left py-2.5 text-sm font-extrabold text-slate-800">學術單位</button>
+          <button onclick="showToast('前往：招生資訊'); toggleMobileMenu();" class="w-full text-left py-2.5 text-sm font-extrabold text-slate-800">招生資訊</button>
+          <button onclick="showToast('前往：研究發展'); toggleMobileMenu();" class="w-full text-left py-2.5 text-sm font-extrabold text-slate-800">研究發展</button>
+          <button onclick="showToast('前往：國際事務'); toggleMobileMenu();" class="w-full text-left py-2.5 text-sm font-extrabold text-slate-800">國際事務</button>
+          <button onclick="showToast('前往：校園生活'); toggleMobileMenu();" class="w-full text-left py-2.5 text-sm font-extrabold text-slate-800">校園生活</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ===================================================================== -->
+    <!-- 區塊 2：整屏滿版主視覺輪播（100vh 純淨影像、無覆蓋文字、底部點點與播放控制） -->
+    <!-- ===================================================================== -->
+    <section id="heroStage" class="wf-section relative w-full h-screen min-h-[600px] bg-slate-950 overflow-hidden">
+      <div class="wf-annotation absolute top-28 left-6 z-30 bg-slate-900 text-white text-xs px-3 py-1.5 rounded-md shadow items-center gap-1.5">
+        <span class="font-bold">區塊 2</span> 整屏滿版主視覺輪播：100vh 純淨無字大圖 × 底部點點切換與自動播放
+      </div>
+
+      <!-- 主視覺圖片容器 -->
+      <div id="heroSlideCanvas" class="wf-img-box relative w-full h-full">
+        <!-- renderHeroSlide() 動態注入 -->
+      </div>
+
+      <!-- 底部極簡點點指示器與播放／暫停控制列 -->
+      <div class="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3 px-4 py-2 rounded-full bg-slate-950/40 backdrop-blur-md border border-white/15">
+        <div id="heroDots" class="flex items-center gap-2">
+          <!-- renderHeroSlide() 動態注入 -->
+        </div>
+        <div class="w-px h-3.5 bg-white/25"></div>
+        <button
+          id="heroPlayToggleBtn"
+          onclick="toggleHeroPlay()"
+          aria-label="暫停或播放輪播"
+          class="text-white/90 hover:text-white transition-colors flex items-center justify-center"
+        >
+          <svg id="heroPauseIcon" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
+          </svg>
+          <svg id="heroPlayIcon" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 區塊 3：首頁故事（上一下三雜誌畫報：全 3:2 照片 + 純標題 × 框線與波浪裝飾） -->
+    <!-- ===================================================================== -->
+    <section id="section-stories" class="wf-section relative py-16 sm:py-24 bg-editorial-paper overflow-hidden">
+      <!-- 背景柔美波浪線條裝飾 -->
+      <svg class="visual-art pointer-events-none absolute top-10 right-0 w-[420px] sm:w-[640px] h-auto text-purple-200/55" viewBox="0 0 600 180" fill="none" aria-hidden="true">
+        <path d="M0 90C90 30 180 150 270 90C360 30 450 150 540 90C570 70 590 65 600 65" stroke="currentColor" stroke-width="1.5" />
+        <path d="M20 120C110 60 200 180 290 120C380 60 470 180 560 120C580 106 592 100 600 98" stroke="currentColor" stroke-width="1" stroke-dasharray="4 6" />
+      </svg>
+
+      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="wf-annotation mb-5 bg-slate-900 text-white text-xs px-3 py-1.5 rounded-md shadow items-center gap-1.5">
+          <span class="font-bold">區塊 3</span> 首頁故事：上一下三畫報排版（全 3:2 照片 + 純標題 × 框線與波浪裝飾）
+        </div>
+
+        <div class="mb-10">
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">首頁故事</h2>
+        </div>
+
+        <!-- 上一下三容器（全 3:2 比例照片 + 純淨標題） -->
+        <div id="coverStoriesBento" class="space-y-9 sm:space-y-11">
+          <!-- renderCoverStories() 動態注入 -->
+        </div>
+
+        <div class="mt-10 flex justify-end">
+          <button
+            onclick="showToast('前往：NTHU Today 首頁故事總覽')"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-purple-200 hover:border-nthu text-xs font-bold text-nthu hover:bg-nthu hover:text-white transition-all"
+          >
+            <span>更多故事</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 區塊 4：數字看清華（獨立精悍單排數據橫帶、無分隔線、滾動跳轉動畫） -->
+    <!-- ===================================================================== -->
+    <section id="section-numbers" class="wf-section relative py-14 sm:py-16 bg-lavender-mist">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="wf-annotation mb-5 bg-slate-900 text-white text-xs px-3 py-1.5 rounded-md shadow items-center gap-1.5">
+          <span class="font-bold">區塊 4</span> 數字看清華：獨立單排數據橫帶（無分隔線、滾動跳轉動畫）
+        </div>
+
+        <div class="mb-8 sm:mb-10">
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">數字看清華</h2>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10">
+          <div class="space-y-2">
+            <div class="text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight text-nthu tabular-nums leading-none">
+              <span class="count-up-num" data-target="12">0</span>
+            </div>
+            <div class="text-sm sm:text-base font-bold text-slate-800">大專業學院</div>
+            <div class="text-xs text-slate-500">跨領域整合教學與研究</div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight text-nthu tabular-nums leading-none">
+              <span class="count-up-num" data-target="300">0</span><span class="text-4xl sm:text-5xl font-extrabold">+</span>
+            </div>
+            <div class="text-sm sm:text-base font-bold text-slate-800">全球頂尖姊妹校</div>
+            <div class="text-xs text-slate-500">遍及五大洲國際交換網絡</div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight text-nthu tabular-nums leading-none">
+              <span class="count-up-num" data-target="95">0</span><span class="text-4xl sm:text-5xl font-extrabold">%</span>
+            </div>
+            <div class="text-sm sm:text-base font-bold text-slate-800">專任教師具博士學位</div>
+            <div class="text-xs text-slate-500">國際級師資與前瞻科研能量</div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight text-nthu tabular-nums leading-none">
+              <span class="count-up-num" data-target="115">0</span>
+            </div>
+            <div class="text-sm sm:text-base font-bold text-slate-800">年辦學底蘊</div>
+            <div class="text-xs text-slate-500">自強不息・厚德載物</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 區塊 5：探索清華策略專區（左固定標題列表 × 右貼齊無框大圖滾動切換） -->
+    <!-- ===================================================================== -->
+    <section id="section-strategy" class="wf-section relative py-16 sm:py-24 bg-editorial-paper">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="wf-annotation mb-6 bg-slate-900 text-white text-xs px-3 py-1.5 rounded-md shadow items-center gap-1.5">
+          <span class="font-bold">區塊 5</span> 探索清華策略專區：左固定標題列表 × 右貼齊無框大圖滾動切換
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-0 items-start">
+        <!-- 左側固定標題與策略導覽列表 -->
+        <div class="lg:col-span-5 lg:sticky lg:top-28 px-4 sm:px-6 lg:pl-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:pr-12">
+          <div class="mb-8">
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">探索清華策略專區</h2>
+          </div>
+
+          <div id="strategyStickyNav" class="border-l border-purple-200/80 pl-4 space-y-2">
+            <!-- renderStrategyScrollShowcase() 動態注入 -->
+          </div>
+        </div>
+
+        <!-- 右側貼齊無框大圖排隊呈現 -->
+        <div id="strategyCardsStack" class="lg:col-span-7 space-y-5 sm:space-y-6">
+          <!-- renderStrategyScrollShowcase() 動態注入 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 區塊 6：清華十大亮點研究領域（淺色流光主舞台 × 橫向無限動態軌道） -->
+    <!-- ===================================================================== -->
+    <section id="section-highlights" class="wf-section section-arc-top relative py-16 sm:py-24 bg-lavender-mist overflow-hidden">
+      <!-- 柔彩動態背景光暈 -->
+      <div
+        id="highlightAmbientGlow"
+        class="visual-art pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[560px] h-[560px] rounded-full blur-3xl opacity-45 transition-colors duration-700"
+        style="background-color: #E9D5FF;"
+      ></div>
+
+      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="wf-annotation mb-5 bg-slate-900 text-white text-xs px-3 py-1.5 rounded-md shadow items-center gap-1.5">
+          <span class="font-bold">區塊 6</span> 清華十大亮點研究領域：淺色流光主舞台 × 橫向無限動態軌道
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">清華十大亮點研究領域</h2>
+          </div>
+
+          <button
+            id="marqueeToggleBtn"
+            onclick="toggleMarqueePlay()"
+            aria-label="暫停或繼續軌道"
+            title="暫停／繼續軌道"
+            class="self-start sm:self-auto w-10 h-10 rounded-full bg-white/85 hover:bg-nthu border border-purple-200/80 hover:border-nthu text-nthu hover:text-white shadow-sm flex items-center justify-center transition-all"
+          >
+            <svg id="marqueePauseIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
+            </svg>
+            <svg id="marqueePlayIcon" class="w-4 h-4 hidden ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- 單一領域動態展演主舞台 -->
+        <div id="highlightActiveStage" class="mb-10">
+          <!-- renderHighlightStage() 動態注入 -->
+        </div>
+
+        <!-- 下方 10 大領域不重複選擇列 -->
+        <div class="relative z-10 w-full py-2">
+          <div id="highlightsMarqueeTrack" class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+            <!-- renderHighlightsMarquee() 動態注入（嚴格 10 項，無重複） -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 區塊 7：卓越獎項（獨立極簡建築感細線榮譽榜） -->
+    <!-- ===================================================================== -->
+    <section id="section-awards" class="wf-section relative py-16 sm:py-24 bg-editorial-paper">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="wf-annotation mb-5 bg-slate-900 text-white text-xs px-3 py-1.5 rounded-md shadow items-center gap-1.5">
+          <span class="font-bold">區塊 7</span> 卓越獎項：獨立極簡細線榮譽榜（無標籤、右下方歷年榮譽榜入口）
+        </div>
+
+        <div class="mb-8 sm:mb-10">
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">卓越獎項</h2>
+        </div>
+
+        <div id="awardsGrid" class="divide-y divide-purple-100 border-y border-purple-100">
+          <!-- renderAwards() 動態注入 -->
+        </div>
+
+        <div class="mt-6 flex justify-end">
+          <button
+            onclick="showToast('前往：清華歷年卓越獎項榮譽榜')"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-purple-200 hover:border-nthu text-xs font-bold text-nthu hover:bg-nthu hover:text-white transition-all"
+          >
+            <span>檢視歷年榮譽榜</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 區塊 8：校內活動（直式 3:4 海報牆，單頁顯示 4 項、左右切換最多 8 項） -->
+    <!-- ===================================================================== -->
+    <section id="section-events" class="wf-section relative py-16 sm:py-24 bg-lavender-mist">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="wf-annotation mb-5 bg-slate-900 text-white text-xs px-3 py-1.5 rounded-md shadow items-center gap-1.5">
+          <span class="font-bold">區塊 8</span> 校內活動：直式 3:4 海報牆（單頁 4 項 × 左右切換最多 8 項）
+        </div>
+
+        <div class="flex items-end justify-between gap-4 mb-10">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">校內活動</h2>
+          </div>
+
+          <!-- 左右切換按鈕 -->
+          <div class="flex items-center gap-2.5">
+            <button
+              id="eventsPrevBtn"
+              onclick="slideEvents(-1)"
+              aria-label="上一組校內活動"
+              class="w-10 h-10 rounded-full bg-white hover:bg-nthu text-slate-700 hover:text-white border border-purple-200/80 hover:border-nthu shadow-sm flex items-center justify-center transition-all disabled:opacity-35 disabled:pointer-events-none"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+            <button
+              id="eventsNextBtn"
+              onclick="slideEvents(1)"
+              aria-label="下一組校內活動"
+              class="w-10 h-10 rounded-full bg-white hover:bg-nthu text-slate-700 hover:text-white border border-purple-200/80 hover:border-nthu shadow-sm flex items-center justify-center transition-all disabled:opacity-35 disabled:pointer-events-none"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="eventsGrid" class="flex gap-6 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory pb-2">
+          <!-- renderEvents() 動態注入（最多 8 項，桌機每頁顯示 4 項） -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 區塊 9：校園影音與快速導覽 -->
+    <!-- ===================================================================== -->
+    <section id="section-media" class="wf-section relative py-16 sm:py-24 bg-editorial-paper">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="wf-annotation mb-5 bg-slate-900 text-white text-xs px-3 py-1.5 rounded-md shadow items-center gap-1.5">
+          <span class="font-bold">區塊 9</span> 校園影音與快速導覽：精選校園影像與訪客實用入口
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+          <!-- 左側精選影音卡片 -->
+          <div class="lg:col-span-7">
+            <div class="mb-5">
+              <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">校園影音與導覽</h2>
+            </div>
+
+            <div
+              onclick="showToast('播放精選影音：《走進清華：從成功湖到前瞻實驗室》')"
+              class="wf-img-box group cursor-pointer relative aspect-[16/9] rounded-3xl overflow-hidden bg-slate-900 shadow-lg"
+            >
+              <img
+                src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1400&q=80"
+                alt="走進清華校園精選影音"
+                onerror="this.style.display='none'"
+                class="hero-photo w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+              />
+              <div class="visual-art absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/20 to-transparent"></div>
+
+              <div class="absolute inset-0 flex items-center justify-center">
+                <span class="w-16 h-16 rounded-full bg-white/90 group-hover:bg-nthu text-nthu group-hover:text-white flex items-center justify-center shadow-2xl transition-all duration-300 group-hover:scale-110">
+                  <svg class="w-6 h-6 ml-1" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                </span>
+              </div>
+
+              <div class="absolute bottom-5 left-6 right-6 text-white">
+                <div class="text-lg sm:text-xl font-black">走進清華：從成功湖畔到世界前瞻實驗室</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右側快速導覽與社群連結 -->
+          <div class="lg:col-span-5 flex flex-col justify-end gap-4">
+            <div class="grid grid-cols-2 gap-4">
+              <button onclick="showToast('開啟：3D 互動校園導覽地圖')" class="p-5 rounded-2xl bg-lavender-mist hover:bg-nthu-soft border border-purple-100 text-left transition-all group">
+                <div class="text-nthu mb-3">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                  </svg>
+                </div>
+                <div class="text-sm font-black text-slate-900 group-hover:text-nthu">校園地圖導覽</div>
+                <div class="text-xs text-slate-500 mt-1">校本部・南大・高雄校區</div>
+              </button>
+
+              <button onclick="showToast('開啟：交通資訊與校園公車時刻表')" class="p-5 rounded-2xl bg-lavender-mist hover:bg-nthu-soft border border-purple-100 text-left transition-all group">
+                <div class="text-nthu mb-3">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                  </svg>
+                </div>
+                <div class="text-sm font-black text-slate-900 group-hover:text-nthu">交通與接駁</div>
+                <div class="text-xs text-slate-500 mt-1">高鐵轉乘與校內公車動態</div>
+              </button>
+
+              <button onclick="showToast('前往：清華大學圖書館總館')" class="p-5 rounded-2xl bg-lavender-mist hover:bg-nthu-soft border border-purple-100 text-left transition-all group">
+                <div class="text-nthu mb-3">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                  </svg>
+                </div>
+                <div class="text-sm font-black text-slate-900 group-hover:text-nthu">清華圖書館</div>
+                <div class="text-xs text-slate-500 mt-1">數位館藏與學習空間預約</div>
+              </button>
+
+              <button onclick="showToast('前往：永續清華與捐款興學專區')" class="p-5 rounded-2xl bg-lavender-mist hover:bg-nthu-soft border border-purple-100 text-left transition-all group">
+                <div class="text-nthu mb-3">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                  </svg>
+                </div>
+                <div class="text-sm font-black text-slate-900 group-hover:text-nthu">支持清華</div>
+                <div class="text-xs text-slate-500 mt-1">百人會・獎助學金與興學</div>
+              </button>
+            </div>
+
+            <!-- 官方社群頻道 -->
+            <div class="p-5 rounded-2xl bg-white border border-purple-100 flex items-center justify-between gap-4">
+              <div class="text-xs font-extrabold text-slate-700">追蹤清華官方社群</div>
+              <div class="flex items-center gap-2">
+                <button onclick="showToast('前往：清華大學官方 YouTube')" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-nthu hover:text-white text-xs font-bold transition-colors">YouTube</button>
+                <button onclick="showToast('前往：清華大學官方 Instagram')" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-nthu hover:text-white text-xs font-bold transition-colors">Instagram</button>
+                <button onclick="showToast('前往：清華大學官方 Facebook')" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-nthu hover:text-white text-xs font-bold transition-colors">Facebook</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- 區塊 10：精簡 3 欄式深紫頁尾（大圓角轉場） -->
+  <!-- ======================================================================= -->
+  <footer class="section-arc-top bg-nthu-deep text-purple-100/85 pt-16 pb-20 sm:pb-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="wf-annotation mb-6 bg-white text-slate-900 text-xs px-3 py-1.5 rounded-md shadow items-center gap-1.5">
+        <span class="font-bold">區塊 10</span> 精簡 3 欄式深紫頁尾：聯絡資訊、常用入口與法令公開
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
+        <!-- 欄位 1：校名與校區地址 -->
+        <div class="md:col-span-5 space-y-4">
+          <div class="flex items-center gap-3 text-white">
+            <div class="w-10 h-10 rounded-full bg-white/10 border border-white/20 flex items-center justify-center">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 3v18M3 12h18" />
+              </svg>
+            </div>
+            <div>
+              <div class="text-lg font-black tracking-wide">國立清華大學</div>
+              <div class="text-[10px] tracking-[0.18em] uppercase text-purple-200/75">National Tsing Hua University</div>
+            </div>
+          </div>
+          <div class="text-xs leading-relaxed text-purple-200/75 space-y-1">
+            <p>校本部：300044 新竹市光復路二段 101 號</p>
+            <p>南大校區：300193 新竹市南大路 521 號</p>
+            <p>總機電話：(03) 571-5131 ｜ 24H 校園安全專線：(03) 571-4769</p>
+          </div>
+        </div>
+
+        <!-- 欄位 2：常用系統與資源 -->
+        <div class="md:col-span-3 space-y-3">
+          <div class="text-xs font-black tracking-widest uppercase text-white">常用資源</div>
+          <ul class="space-y-2 text-xs text-purple-200/80">
+            <li><button onclick="showToast('前往：校務資訊系統')" class="hover:text-white transition-colors">校務資訊系統</button></li>
+            <li><button onclick="showToast('前往：清華數位學習平台 eeclass')" class="hover:text-white transition-colors">數位學習平台 eeclass</button></li>
+            <li><button onclick="showToast('前往：招生策略中心')" class="hover:text-white transition-colors">招生策略中心</button></li>
+            <li><button onclick="showToast('前往：徵才與人事公告')" class="hover:text-white transition-colors">徵才與人事公告</button></li>
+          </ul>
+        </div>
+
+        <!-- 欄位 3：公開資訊與緊急聯絡 -->
+        <div class="md:col-span-4 space-y-3">
+          <div class="text-xs font-black tracking-widest uppercase text-white">公開與法規</div>
+          <ul class="space-y-2 text-xs text-purple-200/80">
+            <li><button onclick="showToast('前往：隱私權及資訊安全政策')" class="hover:text-white transition-colors">隱私權與資訊安全政策</button></li>
+            <li><button onclick="showToast('前往：無障礙網頁設計聲明（AA 級）')" class="hover:text-white transition-colors">無障礙網頁設計聲明</button></li>
+            <li><button onclick="showToast('前往：性別平等教育委員會')" class="hover:text-white transition-colors">性別平等教育專區</button></li>
+            <li><button onclick="showToast('前往：校園緊急應變與駐警隊')" class="hover:text-white transition-colors">緊急應變與校園安全</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-purple-200/60">
+        <div>© 2026 National Tsing Hua University. All Rights Reserved.</div>
+        <div>自強不息・厚德載物</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- 校內活動詳情 Modal（適配直式海報） -->
+  <!-- ======================================================================= -->
+  <div id="eventModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeEventModal(event)">
+    <div class="relative bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl border border-purple-100 animate-fade-up grid grid-cols-1 sm:grid-cols-12" onclick="event.stopPropagation()">
+      <button onclick="closeEventModal()" aria-label="關閉視窗" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-slate-950/60 hover:bg-slate-950 text-white flex items-center justify-center transition-colors">✕</button>
+      <div class="sm:col-span-5 relative aspect-[3/4] max-h-[55vh] sm:max-h-none bg-slate-100">
+        <img id="modalEventPoster" src="" alt="" class="w-full h-full object-cover" />
+      </div>
+      <div class="sm:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-4">
+        <div class="space-y-3 sm:pt-4">
+          <h3 id="modalEventTitle" class="text-xl sm:text-2xl font-black text-slate-900 leading-snug pr-8 sm:pr-0"></h3>
+          <div id="modalEventLocation" class="text-xs font-bold text-nthu"></div>
+          <p id="modalEventDesc" class="text-sm text-slate-600 leading-relaxed"></p>
+        </div>
+        <div class="pt-2 flex justify-end gap-3">
+          <button onclick="closeEventModal()" class="px-4 py-2 rounded-full border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">關閉</button>
+          <button onclick="showToast('已開啟活動報名表單'); closeEventModal();" class="px-5 py-2 rounded-full bg-nthu hover:bg-nthu-dark text-white text-xs font-bold shadow">立即報名</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- Toast 輕量互動提示 -->
+  <!-- ======================================================================= -->
+  <div id="toastContainer" class="fixed top-24 right-5 z-50 pointer-events-none space-y-2"></div>
+
+  <!-- ======================================================================= -->
+  <!-- 全站互動腳本（區塊 1～10 完整邏輯） -->
+  <!-- ======================================================================= -->
+  <script>
+    // =========================================================================
+    // 模式切換（現代視覺模擬 / Wireframe 標註）
+    // =========================================================================
+    function setViewMode(mode) {
+      const isWireframe = mode === 'wireframe';
+      document.body.classList.toggle('wireframe-mode', isWireframe);
+
+      const btnVisual = document.getElementById('btnVisualMode');
+      const btnWireframe = document.getElementById('btnWireframeMode');
+      if (btnVisual && btnWireframe) {
+        btnVisual.className = `px-3.5 py-2 rounded-full transition-all ${
+          !isWireframe ? 'bg-nthu text-white shadow' : 'text-slate-300 hover:text-white'
+        }`;
+        btnWireframe.className = `px-3.5 py-2 rounded-full transition-all ${
+          isWireframe ? 'bg-nthu text-white shadow' : 'text-slate-300 hover:text-white'
+        }`;
+      }
+      updateHeaderAppearance();
+    }
+
+    // =========================================================================
+    // Toast 輕量互動提示（取代 alert）
+    // =========================================================================
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto bg-slate-900/95 text-white text-xs font-bold px-4 py-3 rounded-2xl shadow-xl border border-white/10 animate-fade-up flex items-center gap-2';
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-purple-400 shrink-0"></span><span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 2400);
+    }
+
+    // =========================================================================
+    // 區塊 1：頂部雙層導覽列狀態切換、分眾快捷面板與 6 大主選單 Mega Menu
+    // =========================================================================
+    let isMegaMenuOpen = false;
+    let isAudiencePanelOpen = false;
+    let activeAudienceKey = null;
+
+    function updateHeaderAppearance() {
+      const header = document.getElementById('siteHeader');
+      const logoBadge = document.getElementById('logoBadge');
+      if (!header) return;
+
+      const isScrolled = window.scrollY > 40;
+      const isWireframe = document.body.classList.contains('wireframe-mode');
+      const useSolid = isScrolled || isMegaMenuOpen || isAudiencePanelOpen || isWireframe;
+
+      if (useSolid) {
+        header.classList.remove('text-white', 'bg-gradient-to-b', 'from-slate-950/65', 'via-slate-950/25', 'to-transparent');
+        header.classList.add('text-slate-900', 'bg-white/95', 'backdrop-blur-md', 'shadow-sm');
+        if (logoBadge) {
+          logoBadge.className = 'w-10 h-10 rounded-full bg-nthu-soft border border-purple-200 text-nthu flex items-center justify-center transition-colors';
+        }
+      } else {
+        header.classList.remove('text-slate-900', 'bg-white/95', 'backdrop-blur-md', 'shadow-sm');
+        header.classList.add('text-white', 'bg-gradient-to-b', 'from-slate-950/65', 'via-slate-950/25', 'to-transparent');
+        if (logoBadge) {
+          logoBadge.className = 'w-10 h-10 rounded-full bg-white/15 backdrop-blur-sm border border-white/30 flex items-center justify-center transition-colors';
+        }
+      }
+    }
+
+    const audienceMap = {
+      prospective: {
+        title: '未來學生快捷入口',
+        links: ['大學部申請入學', '碩博士班招生', '國際學生入學申請', '獎助學金與宿舍資訊'],
+      },
+      students: {
+        title: '在校生快捷入口',
+        links: ['校務資訊系統', '數位學習平台 eeclass', '選課與行事曆', '圖書館與空間預約'],
+      },
+      faculty: {
+        title: '教職員快捷入口',
+        links: ['教師資訊系統', '研究計畫與研發處', '人事與差勤系統', '校園雲端與計中服務'],
+      },
+      alumni: {
+        title: '校友與訪客快捷入口',
+        links: ['校友服務中心', '百人會與捐款興學', '校園地圖與交通接駁', '藝文展演與校園導覽'],
+      },
+    };
+
+    function toggleAudiencePanel(key) {
+      const panel = document.getElementById('audiencePanel');
+      const titleEl = document.getElementById('audiencePanelTitle');
+      const linksEl = document.getElementById('audiencePanelLinks');
+      if (!panel || !titleEl || !linksEl) return;
+
+      closeMegaMenu();
+
+      if (isAudiencePanelOpen && activeAudienceKey === key) {
+        closeAudiencePanel();
+        return;
+      }
+
+      const data = audienceMap[key];
+      if (!data) return;
+
+      activeAudienceKey = key;
+      isAudiencePanelOpen = true;
+      titleEl.textContent = data.title;
+      linksEl.innerHTML = data.links.map(link => `
+        <button
+          onclick="showToast('前往：${link}'); closeAudiencePanel();"
+          class="p-3.5 rounded-2xl bg-lavender-mist hover:bg-nthu-soft text-left text-xs font-bold text-slate-800 hover:text-nthu transition-colors"
+        >
+          ${link}
+        </button>
+      `).join('');
+
+      panel.classList.remove('hidden');
+      updateHeaderAppearance();
+    }
+
+    function closeAudiencePanel() {
+      const panel = document.getElementById('audiencePanel');
+      if (panel) panel.classList.add('hidden');
+      isAudiencePanelOpen = false;
+      activeAudienceKey = null;
+      updateHeaderAppearance();
+    }
+
+    const megaMenuMap = {
+      about: {
+        title: '關於清華',
+        desc: '自強不息、厚德載物，探索百年清華的校史傳承、治校願景與多校區布局。',
+        groups: [
+          { heading: '認識清華', items: ['校長室與治校理念', '校史與百年傳承', '校務資訊公開', '永續發展願景'] },
+          { heading: '行政與校區', items: ['行政單位一覽', '校本部與南大校區', '高雄校區專區', '清華校友總會'] },
+        ],
+      },
+      academics: {
+        title: '學術單位',
+        desc: '涵蓋理工、生醫、人社、科管、藝術與教育的 12 大學院與跨領域學程。',
+        groups: [
+          { heading: '學院總覽', items: ['理學院 / 工學院', '電機資訊學院', '原子科學院 / 生命科學院', '人文社會學院 / 科技管理學院'] },
+          { heading: '特色學院', items: ['半導體研究學院', '台北政經學院', '竹師教育學院 / 藝術學院', '清華學院與跨域學程'] },
+        ],
+      },
+      admissions: {
+        title: '招生資訊',
+        desc: '提供高中生、研究所、國際生與在職專班最完整的升學與獎學金指引。',
+        groups: [
+          { heading: '入學管道', items: ['大學部招生策略中心', '碩博士班入學專區', '國際學生申請', '拾穗計畫與特殊選才'] },
+          { heading: '修業資源', items: ['雙主修與輔系制度', '獎助學金一覽', '新生入學指引', '學雜費與就學貸款'] },
+        ],
+      },
+      research: {
+        title: '研究發展',
+        desc: '聚焦全球關鍵前瞻議題，串聯頂尖研究中心與產業創新聚落。',
+        groups: [
+          { heading: '研發能量', items: ['研究發展處', '十大亮點研究領域', '校級研究中心', '貴重儀器共享平台'] },
+          { heading: '產學創新', items: ['清華科技園', '產學合作與技轉', '創新育成中心', '研究倫理與誠信'] },
+        ],
+      },
+      global: {
+        title: '國際事務',
+        desc: '與全球超過 300 所頂尖姊妹校深度合作，打造多元友善的國際化校園。',
+        groups: [
+          { heading: '全球連結', items: ['全球事務處', '海外交換與雙聯學位', '國際姊妹校地圖', '國際暑期研習營'] },
+          { heading: '境外生服務', items: ['外籍生與僑生輔導', '華語文中心', '國際學人宿舍', '跨文化交流社團'] },
+        ],
+      },
+      campus: {
+        title: '校園生活',
+        desc: '從成功湖畔藝文展演到完善宿舍與運動場館，享受豐富多彩的清華日常。',
+        groups: [
+          { heading: '生活支援', items: ['學生住宿服務', '校園餐飲與福利', '諮商中心與衛保組', '24H 校園安全專線'] },
+          { heading: '藝文與運動', items: ['清華藝文中心', '圖書館與學習共享空間', '體育室與運動場館', '學生社團與自治組織'] },
+        ],
+      },
+    };
+
+    function openMegaMenu(key) {
+      const menu = document.getElementById('megaMenu');
+      const content = document.getElementById('megaMenuContent');
+      const data = megaMenuMap[key];
+      if (!menu || !content || !data) return;
+
+      closeAudiencePanel();
+      isMegaMenuOpen = true;
+
+      content.innerHTML = `
+        <div class="md:col-span-4 space-y-3 border-r border-purple-100 pr-6">
+          <div class="text-xl font-black text-nthu">${data.title}</div>
+          <p class="text-xs text-slate-600 leading-relaxed">${data.desc}</p>
+        </div>
+        <div class="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-8">
+          ${data.groups.map(group => `
+            <div>
+              <div class="text-xs font-black text-slate-400 tracking-wider mb-3">${group.heading}</div>
+              <ul class="space-y-2.5">
+                ${group.items.map(item => `
+                  <li>
+                    <button
+                      onclick="showToast('前往：${item}'); closeMegaMenu();"
+                      class="text-sm font-bold text-slate-800 hover:text-nthu transition-colors"
+                    >
+                      ${item}
+                    </button>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      menu.classList.remove('hidden');
+      updateHeaderAppearance();
+    }
+
+    function closeMegaMenu() {
+      const menu = document.getElementById('megaMenu');
+      if (menu) menu.classList.add('hidden');
+      isMegaMenuOpen = false;
+      updateHeaderAppearance();
+    }
+
+    function toggleMobileMenu() {
+      const mobileMenu = document.getElementById('mobileMenu');
+      if (!mobileMenu) return;
+      mobileMenu.classList.toggle('hidden');
+    }
+
+    // =========================================================================
+    // 區塊 2：整屏滿版主視覺輪播（100vh 純淨無文字、點點切換與播放暫停）
+    // =========================================================================
+    const heroSlides = [
+      {
+        alt: '國立清華大學校園晨曦與建築地景',
+        image: 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=2000&q=85',
+      },
+      {
+        alt: '前瞻科技與跨領域研究實驗室',
+        image: 'https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=2000&q=85',
+      },
+      {
+        alt: '成功湖畔自然人文永續校園',
+        image: 'https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=2000&q=85',
+      },
+    ];
+
+    let currentHeroIndex = 0;
+    let heroAutoplayTimer = null;
+    let isHeroPlaying = true;
+
+    function renderHeroSlide(idx = 0) {
+      currentHeroIndex = (idx + heroSlides.length) % heroSlides.length;
+      const canvas = document.getElementById('heroSlideCanvas');
+      const dotsEl = document.getElementById('heroDots');
+      const slide = heroSlides[currentHeroIndex];
+      if (!canvas || !slide) return;
+
+      canvas.innerHTML = `
+        <img
+          src="${slide.image}"
+          alt="${slide.alt}"
+          onerror="this.style.display='none'"
+          class="hero-photo w-full h-full object-cover animate-fade-up"
+        />
+        <div class="visual-art pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-950/35 via-transparent to-slate-950/25"></div>
+      `;
+
+      if (dotsEl) {
+        dotsEl.innerHTML = heroSlides.map((_, i) => `
+          <button
+            onclick="goToHeroSlide(${i})"
+            aria-label="切換至第 ${i + 1} 張主視覺"
+            class="h-2 rounded-full transition-all duration-300 ${
+              i === currentHeroIndex ? 'w-7 bg-white' : 'w-2 bg-white/45 hover:bg-white/75'
+            }"
+          ></button>
+        `).join('');
+      }
+    }
+
+    function goToHeroSlide(idx) {
+      renderHeroSlide(idx);
+      if (isHeroPlaying) {
+        startHeroAutoplay();
+      }
+    }
+
+    function startHeroAutoplay() {
+      stopHeroAutoplay();
+      isHeroPlaying = true;
+      heroAutoplayTimer = setInterval(() => {
+        renderHeroSlide(currentHeroIndex + 1);
+      }, 5500);
+      syncHeroPlayIcons();
+    }
+
+    function stopHeroAutoplay() {
+      if (heroAutoplayTimer) {
+        clearInterval(heroAutoplayTimer);
+        heroAutoplayTimer = null;
+      }
+    }
+
+    function syncHeroPlayIcons() {
+      const pauseIcon = document.getElementById('heroPauseIcon');
+      const playIcon = document.getElementById('heroPlayIcon');
+      if (pauseIcon && playIcon) {
+        pauseIcon.classList.toggle('hidden', !isHeroPlaying);
+        playIcon.classList.toggle('hidden', isHeroPlaying);
+      }
+    }
+
+    function toggleHeroPlay() {
+      if (isHeroPlaying) {
+        isHeroPlaying = false;
+        stopHeroAutoplay();
+        syncHeroPlayIcons();
+      } else {
+        startHeroAutoplay();
+      }
+    }
+
+    // =========================================================================
+    // 區塊 3：首頁故事（上一下三雜誌畫報：全 3:2 照片 + 純標題 × 框線與波浪裝飾）
+    // =========================================================================
+    const coverStoriesData = [
+      {
+        title: '清華跨領域團隊突破次世代先進製程材料瓶頸，研究成果躍登國際頂尖期刊',
+        image: 'https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=1600&q=85',
+      },
+      {
+        title: '攜手歐洲頂尖研究型大學啟動雙聯博士與移地研究計畫，拓展青年學者全球視野',
+        image: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1200&q=80',
+      },
+      {
+        title: '成功湖畔生態復育與人文地景再造完成，打造新竹最具溫度的永續開放校園',
+        image: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80',
+      },
+      {
+        title: '清華藝術與科技跨域策展揭幕，以沉浸式互動光影重新詮釋百年校史記憶',
+        image: 'https://images.unsplash.com/photo-1518998053901-5348d3961a04?auto=format&fit=crop&w=1200&q=80',
+      },
+    ];
+
+    function renderCoverStories() {
+      const bentoEl = document.getElementById('coverStoriesBento');
+      if (!bentoEl || coverStoriesData.length === 0) return;
+
+      const lead = coverStoriesData[0];
+      const subStories = coverStoriesData.slice(1, 4);
+
+      bentoEl.innerHTML = `
+        <!-- 上一：最新一則主焦點（左 3:2 錯位飾框大圖 × 右純標題與波浪線條裝飾） -->
+        <article
+          onclick="showToast('閱讀報導：${lead.title}')"
+          class="group cursor-pointer relative bg-white rounded-3xl border border-purple-200/85 hover:border-nthu/45 p-5 sm:p-7 lg:p-9 shadow-sm hover:shadow-xl transition-all duration-500 overflow-hidden"
+        >
+          <!-- 卡片右下角波浪裝飾線 -->
+          <svg class="visual-art pointer-events-none absolute -bottom-2 -right-4 w-64 h-24 text-purple-200/75 group-hover:text-nthu/25 transition-colors duration-500" viewBox="0 0 260 90" fill="none" aria-hidden="true">
+            <path d="M0 55C45 20 90 85 135 50C180 15 220 75 260 40" stroke="currentColor" stroke-width="1.5" />
+            <path d="M15 72C60 37 105 95 150 65C195 35 230 85 260 58" stroke="currentColor" stroke-width="1" />
+          </svg>
+
+          <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-12 items-center">
+            <!-- 左側 3:2 主圖與錯位細框 -->
+            <div class="lg:col-span-7 relative">
+              <div class="visual-art pointer-events-none absolute inset-0 translate-x-2.5 translate-y-2.5 rounded-2xl border border-purple-200/90 group-hover:translate-x-3 group-hover:translate-y-3 group-hover:border-nthu/35 transition-all duration-500"></div>
+              <div class="wf-img-box relative aspect-[3/2] rounded-2xl overflow-hidden bg-slate-100 shadow-sm">
+                <img
+                  src="${lead.image}"
+                  alt="${lead.title}"
+                  onerror="this.style.display='none'"
+                  class="hero-photo w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700"
+                />
+              </div>
+            </div>
+
+            <!-- 右側純淨大標題與細線裝飾 -->
+            <div class="lg:col-span-5 flex flex-col justify-center">
+              <div class="visual-art w-12 h-1 rounded-full bg-nthu/80 group-hover:w-20 transition-all duration-500 mb-5"></div>
+              <h3 class="text-2xl sm:text-3xl font-black text-slate-900 group-hover:text-nthu transition-colors leading-snug tracking-tight">
+                ${lead.title}
+              </h3>
+              <div class="visual-art mt-7 w-full h-px bg-gradient-to-r from-purple-200 via-purple-100 to-transparent"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 中間波浪分隔線 -->
+        <div class="visual-art flex items-center justify-center gap-4 py-1" aria-hidden="true">
+          <div class="flex-1 h-px bg-gradient-to-r from-transparent via-purple-200/80 to-purple-200/80"></div>
+          <svg class="w-20 h-3 text-nthu/45 shrink-0" viewBox="0 0 80 12" fill="none">
+            <path d="M2 6C10 1 18 11 26 6C34 1 42 11 50 6C58 1 66 11 78 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+          <div class="flex-1 h-px bg-gradient-to-l from-transparent via-purple-200/80 to-purple-200/80"></div>
+        </div>
+
+        <!-- 下三：三欄等寬飾框卡片（一律 3:2 照片 + 純標題） -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+          ${subStories.map((story) => `
+            <article
+              onclick="showToast('閱讀報導：${story.title}')"
+              class="group cursor-pointer flex flex-col bg-white rounded-2xl border border-purple-100 hover:border-nthu/40 p-3.5 sm:p-4 shadow-sm hover:shadow-lg transition-all duration-500"
+            >
+              <div class="wf-img-box relative aspect-[3/2] rounded-xl overflow-hidden bg-slate-100">
+                <img
+                  src="${story.image}"
+                  alt="${story.title}"
+                  onerror="this.style.display='none'"
+                  class="hero-photo w-full h-full object-cover group-hover:scale-[1.05] transition-transform duration-700"
+                />
+              </div>
+              <div class="visual-art w-8 h-0.5 rounded-full bg-purple-200 group-hover:w-14 group-hover:bg-nthu transition-all duration-300 mt-4 mb-3"></div>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900 group-hover:text-nthu transition-colors leading-snug tracking-tight px-0.5 pb-1">
+                ${story.title}
+              </h3>
+            </article>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 區塊 4：數字看清華（滾動進入視窗自動跳轉遞增動畫）
+    // =========================================================================
+    let hasNumbersAnimated = false;
+
+    function animateCountUp(el, target, duration = 1500) {
+      const startTime = performance.now();
+      function step(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.floor(eased * target).toLocaleString();
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          el.textContent = target.toLocaleString();
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    function initCountUpObserver() {
+      const section = document.getElementById('section-numbers');
+      if (!section) return;
+
+      const runAll = () => {
+        if (hasNumbersAnimated) return;
+        hasNumbersAnimated = true;
+        section.querySelectorAll('.count-up-num').forEach((el, idx) => {
+          const target = parseInt(el.getAttribute('data-target') || '0', 10);
+          setTimeout(() => animateCountUp(el, target, 1400), idx * 100);
+        });
+      };
+
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              runAll();
+              observer.disconnect();
+            }
+          });
+        }, { threshold: 0.25 });
+        observer.observe(section);
+      } else {
+        runAll();
+      }
+    }
+
+    // =========================================================================
+    // 區塊 5：探索清華策略專區（左固定列表 × 右貼齊無框大圖滾動切換）
+    // =========================================================================
+    const strategyData = [
+      {
+        title: '清華發展策略',
+        desc: '以「跨域共創、國際領航、永續影響力」為核心藍圖，持續布局前瞻科研、醫學教育與人文素養，培育引領未來十年的關鍵人才。',
+        image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=85',
+      },
+      {
+        title: '清華科技園',
+        desc: '串聯新竹科學園區與校內前瞻研發能量，打造學研創新、企業共創與新創加速一體化的科技創新聚落。',
+        image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1600&q=85',
+      },
+      {
+        title: '永續清華',
+        desc: '承諾邁向校園淨零碳排，將聯合國永續發展目標深度融入課程教學、綠色能源實驗與生態校園治理。',
+        image: 'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=1600&q=85',
+      },
+      {
+        title: '高雄校區',
+        desc: '進駐南台灣半導體 S 廊帶核心，設立半導體研究學院與永續管理高階學程，擴大清華產學研發與人才培育版圖。',
+        image: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1600&q=85',
+      },
+    ];
+
+    let activeStrategyIndex = 0;
+
+    function updateStrategyNavHighlight(idx) {
+      activeStrategyIndex = idx;
+      const navButtons = document.querySelectorAll('.strategy-nav-item');
+      navButtons.forEach((btn, i) => {
+        const isActive = i === idx;
+        const titleEl = btn.querySelector('.strategy-nav-title');
+        const descEl = btn.querySelector('.strategy-nav-desc');
+        btn.classList.toggle('border-l-2', isActive);
+        btn.classList.toggle('border-nthu', isActive);
+        btn.classList.toggle('-ml-[17px]', isActive);
+        btn.classList.toggle('pl-4', isActive);
+        if (titleEl) {
+          titleEl.className = `strategy-nav-title text-lg sm:text-xl font-black transition-colors ${isActive ? 'text-nthu' : 'text-slate-400 hover:text-slate-700'}`;
+        }
+        if (descEl) {
+          descEl.classList.toggle('hidden', !isActive);
+        }
+      });
+    }
+
+    function scrollToStrategyCard(idx) {
+      updateStrategyNavHighlight(idx);
+      const card = document.getElementById(`strategy-card-${idx}`);
+      if (card) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function renderStrategyScrollShowcase() {
+      const navEl = document.getElementById('strategyStickyNav');
+      const stackEl = document.getElementById('strategyCardsStack');
+      if (!navEl || !stackEl) return;
+
+      navEl.innerHTML = strategyData.map((item, idx) => `
+        <button
+          onclick="scrollToStrategyCard(${idx})"
+          class="strategy-nav-item block w-full text-left py-3 transition-all"
+        >
+          <div class="strategy-nav-title text-lg sm:text-xl font-black text-slate-400">${item.title}</div>
+          <p class="strategy-nav-desc hidden mt-2 text-sm text-slate-600 leading-relaxed pr-4">
+            ${item.desc}
+          </p>
+        </button>
+      `).join('');
+
+      stackEl.innerHTML = strategyData.map((item, idx) => `
+        <div
+          id="strategy-card-${idx}"
+          data-strategy-index="${idx}"
+          class="strategy-scroll-card wf-img-box group relative w-full aspect-[16/10] sm:aspect-[16/9] bg-slate-100 overflow-hidden"
+        >
+          <img
+            src="${item.image}"
+            alt="${item.title}"
+            onerror="this.style.display='none'"
+            class="hero-photo w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700"
+          />
+          <button
+            onclick="showToast('前往專區：${item.title}')"
+            aria-label="前往 ${item.title}"
+            class="absolute bottom-5 right-5 w-12 h-12 rounded-full bg-white/90 hover:bg-nthu text-slate-900 hover:text-white shadow-lg backdrop-blur-sm flex items-center justify-center transition-all duration-300"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8" />
+            </svg>
+          </button>
+        </div>
+      `).join('');
+
+      updateStrategyNavHighlight(0);
+
+      if ('IntersectionObserver' in window) {
+        const cards = stackEl.querySelectorAll('.strategy-scroll-card');
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              const idx = parseInt(entry.target.getAttribute('data-strategy-index') || '0', 10);
+              updateStrategyNavHighlight(idx);
+            }
+          });
+        }, {
+          rootMargin: '-35% 0px -35% 0px',
+          threshold: 0.1,
+        });
+        cards.forEach(card => observer.observe(card));
+      }
+    }
+
+    // =========================================================================
+    // 區塊 6：清華十大亮點研究領域（指定 10 大項目、淺色流光主舞台 × 無限動態軌道）
+    // =========================================================================
+    const highlightsData = [
+      {
+        title: '新核能技術',
+        desc: '深耕小型模組化反應爐（SMR）、核融合電漿物理與輻射安全監測，打造兼顧零碳排與高安全標準的次世代潔淨能源解方。',
+        glow: '#E9D5FF',
+        image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1400&q=80',
+      },
+      {
+        title: '硼中子捕獲治療',
+        desc: '全球少數擁有醫用研究反應爐的頂尖大學，成功將硼中子捕獲治療（BNCT）推向頭頸癌與腦瘤臨床精準醫療新里程碑。',
+        glow: '#DDD6FE',
+        image: 'https://images.unsplash.com/photo-1579154204601-01588f351e67?auto=format&fit=crop&w=1400&q=80',
+      },
+      {
+        title: '高熵材料',
+        desc: '身為全球「高熵合金」理論發源地，持續引領多主元素新穎材料設計，廣泛應用於航太耐高溫結構與次世代能源催化。',
+        glow: '#F5D0FE',
+        image: 'https://images.unsplash.com/photo-1581093588401-fbb62a02f120?auto=format&fit=crop&w=1400&q=80',
+      },
+      {
+        title: '前瞻半導體',
+        desc: '整合先進製程元件、異質封裝與晶片系統設計，攜手產業領導夥伴培育驅動全球科技脈動的半導體核心人才。',
+        glow: '#E0E7FF',
+        image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1400&q=80',
+      },
+      {
+        title: '量子科技',
+        desc: '聚焦量子計算、量子通訊與量子感測關鍵元件，建構跨物理、電機與資工的國家級量子科研與實作驗證平台。',
+        glow: '#C7D2FE',
+        image: 'https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=1400&q=80',
+      },
+      {
+        title: '淨零永續',
+        desc: '從氫能儲能、碳捕捉再利用到循環經濟治理，以跨域科學與政策研究協助台灣產業與社會穩健邁向 2050 淨零轉型。',
+        glow: '#CCFBF1',
+        image: 'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?auto=format&fit=crop&w=1400&q=80',
+      },
+      {
+        title: '幼兒教育',
+        desc: '融合竹師教育百年專業與認知發展科學，打造兼具人文關懷、數位素養與適性學習的創新幼兒教育實踐典範。',
+        glow: '#FEF3C7',
+        image: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1400&q=80',
+      },
+      {
+        title: '腦科學研究',
+        desc: '結合高解析神經影像、果蠅全腦連結圖譜與生醫工程，揭開記憶形成、神經退化疾病與意識運作的深層奧秘。',
+        glow: '#FCE7F3',
+        image: 'https://images.unsplash.com/photo-1559757175-5700dde675bc?auto=format&fit=crop&w=1400&q=80',
+      },
+      {
+        title: '人工智慧',
+        desc: '涵蓋可信賴大型語言模型、智慧醫療影像與邊緣運算晶片，致力讓前瞻 AI 技術安全落地並造福人類生活。',
+        glow: '#E0F2FE',
+        image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1400&q=80',
+      },
+      {
+        title: '語言學',
+        desc: '深耕台灣南島語族田野調查、語音神經科學與計算語言學，保存珍貴文化資產並開拓人機自然語言互動新視野。',
+        glow: '#F3E8FF',
+        image: 'https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=1400&q=80',
+      },
+    ];
+
+    let activeHighlightIndex = 0;
+    let isMarqueePaused = false;
+    let highlightAutoplayTimer = null;
+
+    function selectHighlightStage(idx) {
+      renderHighlightStage(idx);
+      if (!isMarqueePaused) {
+        startHighlightAutoplay();
+      }
+    }
+
+    function renderHighlightStage(idx = 0) {
+      activeHighlightIndex = (idx + highlightsData.length) % highlightsData.length;
+      const stageEl = document.getElementById('highlightActiveStage');
+      const glowEl = document.getElementById('highlightAmbientGlow');
+      const item = highlightsData[activeHighlightIndex];
+      if (!stageEl || !item) return;
+
+      if (glowEl) {
+        glowEl.style.backgroundColor = item.glow;
+      }
+
+      stageEl.innerHTML = `
+        <div class="animate-fade-up grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center bg-white/80 backdrop-blur-md rounded-3xl p-6 sm:p-10 border border-purple-100/90 shadow-sm">
+          <div class="lg:col-span-6 space-y-5">
+            <h3 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+              ${item.title}
+            </h3>
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+              ${item.desc}
+            </p>
+            <div class="pt-2">
+              <button
+                onclick="showToast('探索研究領域：${item.title}')"
+                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-nthu hover:bg-nthu-dark text-white text-xs font-bold shadow transition-all"
+              >
+                <span>了解更多</span>
+                <span>↗</span>
+              </button>
+            </div>
+          </div>
+          <div class="lg:col-span-6">
+            <div class="wf-img-box aspect-[16/10] rounded-2xl overflow-hidden bg-slate-100">
+              <img
+                src="${item.image}"
+                alt="${item.title}"
+                onerror="this.style.display='none'"
+                class="hero-photo w-full h-full object-cover"
+              />
+            </div>
+          </div>
+        </div>
+      `;
+
+      // 同步更新選中狀態
+      document.querySelectorAll('.highlight-pill-btn').forEach(btn => {
+        const btnIdx = parseInt(btn.getAttribute('data-idx') || '-1', 10);
+        const isSelected = btnIdx === activeHighlightIndex;
+        btn.className = `highlight-pill-btn px-4 sm:px-5 py-2.5 sm:py-3 rounded-full text-sm font-bold whitespace-nowrap transition-all border ${
+          isSelected
+            ? 'bg-nthu text-white border-nthu shadow-md'
+            : 'bg-white/90 hover:bg-white text-slate-700 hover:text-nthu border-purple-200/70'
+        }`;
+      });
+    }
+
+    function renderHighlightsMarquee() {
+      const track = document.getElementById('highlightsMarqueeTrack');
+      if (!track) return;
+
+      // 僅渲染唯一一組 10 大亮點研究領域，不重複
+      track.innerHTML = highlightsData.map((item, idx) => `
+        <button
+          data-idx="${idx}"
+          onclick="selectHighlightStage(${idx})"
+          class="highlight-pill-btn px-4 sm:px-5 py-2.5 sm:py-3 rounded-full text-sm font-bold whitespace-nowrap transition-all border ${
+            idx === activeHighlightIndex
+              ? 'bg-nthu text-white border-nthu shadow-md'
+              : 'bg-white/90 hover:bg-white text-slate-700 hover:text-nthu border-purple-200/70'
+          }"
+        >
+          ${item.title}
+        </button>
+      `).join('');
+    }
+
+    function startHighlightAutoplay() {
+      stopHighlightAutoplay();
+      highlightAutoplayTimer = setInterval(() => {
+        renderHighlightStage(activeHighlightIndex + 1);
+      }, 4500);
+    }
+
+    function stopHighlightAutoplay() {
+      if (highlightAutoplayTimer) {
+        clearInterval(highlightAutoplayTimer);
+        highlightAutoplayTimer = null;
+      }
+    }
+
+    function toggleMarqueePlay() {
+      const pauseIcon = document.getElementById('marqueePauseIcon');
+      const playIcon = document.getElementById('marqueePlayIcon');
+
+      isMarqueePaused = !isMarqueePaused;
+      if (isMarqueePaused) {
+        stopHighlightAutoplay();
+      } else {
+        startHighlightAutoplay();
+      }
+      if (pauseIcon && playIcon) {
+        pauseIcon.classList.toggle('hidden', isMarqueePaused);
+        playIcon.classList.toggle('hidden', !isMarqueePaused);
+      }
+    }
+
+    // =========================================================================
+    // 區塊 7：卓越獎項（獨立極簡細線榮譽榜，無標籤、無重複詳情、無右箭頭）
+    // =========================================================================
+    const awardsData = [
+      { date: '11/18', title: '材料系講座教授榮獲 2026 美國材料學會（MRS）會士殊榮，表彰高熵合金開創貢獻' },
+      { date: '11/06', title: '清華跨院研究團隊奪下國家新創獎三項大獎，展現生醫與智慧感測落地實力' },
+      { date: '10/24', title: '資訊工程學系榮獲國際頂尖人工智慧會議最佳論文獎，提出高效多模態推理架構' },
+      { date: '10/11', title: '永續清華校園淨零實踐計畫獲頒 2026 台灣企業永續獎大學典範金獎' },
+    ];
+
+    function renderAwards() {
+      const grid = document.getElementById('awardsGrid');
+      if (!grid) return;
+
+      grid.innerHTML = awardsData.map(item => `
+        <button
+          onclick="showToast('檢視榮譽報導：${item.title}')"
+          class="group w-full text-left py-5 flex items-baseline gap-5 hover:bg-nthu-soft/35 px-3 -mx-3 rounded-xl transition-colors"
+        >
+          <span class="shrink-0 text-xs font-black tracking-wider text-nthu/80 tabular-nums">${item.date}</span>
+          <span class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-nthu transition-colors leading-snug">${item.title}</span>
+        </button>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 區塊 8：校內活動（直式 3:4 海報牆，單頁顯示 4 項、左右切換最多 8 項）
+    // =========================================================================
+    const eventsData = [
+      {
+        title: '清華永續與前瞻科技論壇：淨零時代的能源轉型',
+        location: '清華大學 旺宏館國際會議廳',
+        desc: '邀集國內外能源科學家與產業領袖，深入探討新核能、儲能系統與永續治理的前沿實踐。',
+        poster: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        title: '秋季清華藝文季：跨界光影與室內樂之夜',
+        location: '清華大學 大禮堂演藝廳',
+        desc: '結合新媒體即時互動投影與頂尖弦樂四重奏，為師生與社區帶來耳目一新的秋夜藝術饗宴。',
+        poster: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        title: '2026 生成式 AI 與人文社會跨域工作坊',
+        location: '清華大學 台達館 B05 教室',
+        desc: '透過實作案例探討大型語言模型如何重塑歷史研究、語言保存與創意寫作方法。',
+        poster: 'https://images.unsplash.com/photo-1591115765373-5207764f72e7?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        title: '清華文物館特展：百年科學儀器與手稿檔案展',
+        location: '清華大學 文物館一樓展廳',
+        desc: '精選珍藏歷史教具、早期實驗室筆記與大師書信，重溫清華百年學術傳承的動人篇章。',
+        poster: 'https://images.unsplash.com/photo-1518998053901-5348d3961a04?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        title: '次世代半導體封裝與異質整合國際研討會',
+        location: '清華大學 半導體研究學院演講廳',
+        desc: '匯聚產學研專家分享先進封裝製程、熱管理材料與晶片微縮最新研發成果。',
+        poster: 'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        title: '成功湖畔草地音樂節與校園創意市集',
+        location: '清華大學 成功湖畔大草坪',
+        desc: '由學生社團聯手策畫原創音樂演出、手作選物與在地友善農產市集，歡迎全校與市民共襄盛舉。',
+        poster: 'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        title: '清華創業日：校園深科技新創團隊成果發表',
+        location: '清華大學 創新育成大樓展演空間',
+        desc: '超過 20 組生醫、AI 與綠能領域的清華新創團隊輪番登台，連結投資人與產業合作夥伴。',
+        poster: 'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        title: '國際文化交流週：世界美食與多元文化展演',
+        location: '清華大學 風雲樓前廣場',
+        desc: '來自全球逾 40 國的清華國際學生共同呈現家鄉風味料理、傳統服飾與音樂舞蹈交流。',
+        poster: 'https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=900&q=80',
+      },
+    ];
+
+    function updateEventsNavButtons() {
+      const grid = document.getElementById('eventsGrid');
+      const prevBtn = document.getElementById('eventsPrevBtn');
+      const nextBtn = document.getElementById('eventsNextBtn');
+      if (!grid || !prevBtn || !nextBtn) return;
+
+      const maxScroll = Math.max(0, grid.scrollWidth - grid.clientWidth - 4);
+      prevBtn.disabled = grid.scrollLeft <= 4;
+      nextBtn.disabled = grid.scrollLeft >= maxScroll;
+    }
+
+    function slideEvents(direction) {
+      const grid = document.getElementById('eventsGrid');
+      if (!grid) return;
+      const scrollAmount = Math.max(grid.clientWidth * 0.9, 320);
+      grid.scrollBy({ left: direction * scrollAmount, behavior: 'smooth' });
+      setTimeout(updateEventsNavButtons, 380);
+    }
+
+    function renderEvents() {
+      const grid = document.getElementById('eventsGrid');
+      if (!grid) return;
+
+      grid.innerHTML = eventsData.slice(0, 8).map((ev, idx) => `
+        <article
+          onclick="openEventModal(${idx})"
+          class="group cursor-pointer shrink-0 snap-start w-[76%] sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-4.5rem)/4)] flex flex-col"
+        >
+          <div class="wf-img-box relative aspect-[3/4] rounded-2xl overflow-hidden bg-white shadow-sm group-hover:shadow-xl transition-all duration-500 mb-3.5">
+            <img
+              src="${ev.poster}"
+              alt="${ev.title}"
+              onerror="this.style.display='none'"
+              class="hero-photo w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+            />
+          </div>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900 group-hover:text-nthu transition-colors leading-snug line-clamp-2">
+            ${ev.title}
+          </h3>
+        </article>
+      `).join('');
+
+      grid.addEventListener('scroll', updateEventsNavButtons, { passive: true });
+      window.addEventListener('resize', updateEventsNavButtons);
+      setTimeout(updateEventsNavButtons, 100);
+    }
+
+    function openEventModal(idx) {
+      const ev = eventsData[idx];
+      const modal = document.getElementById('eventModal');
+      if (!ev || !modal) return;
+
+      const posterEl = document.getElementById('modalEventPoster');
+      const titleEl = document.getElementById('modalEventTitle');
+      const locEl = document.getElementById('modalEventLocation');
+      const descEl = document.getElementById('modalEventDesc');
+
+      if (posterEl) {
+        posterEl.src = ev.poster;
+        posterEl.alt = ev.title;
+      }
+      if (titleEl) titleEl.textContent = ev.title;
+      if (locEl) locEl.textContent = ev.location;
+      if (descEl) descEl.textContent = ev.desc;
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeEventModal(event) {
+      if (event && event.target !== event.currentTarget) return;
+      const modal = document.getElementById('eventModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 全站初始化
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      updateHeaderAppearance();
+      renderHeroSlide(0);
+      startHeroAutoplay();
+      renderCoverStories(0);
+      initCountUpObserver();
+      renderStrategyScrollShowcase();
+      renderHighlightStage(0);
+      renderHighlightsMarquee();
+      startHighlightAutoplay();
+      renderAwards();
+      renderEvents();
+
+      window.addEventListener('scroll', updateHeaderAppearance, { passive: true });
+    });
+  </script>
+</body>
+</html>
